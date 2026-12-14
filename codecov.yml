@@ -1,4 +1,4 @@
 codecov:
     notify:
-        # do not notify until at least 24 builds (python versions * os * extension = 4 * 3 * 2 = 24) have been uploaded from the CI pipeline
-        after_n_builds: 24 # https://docs.codecov.com/docs/codecovyml-reference#codecovnotify
+        # do not notify until at least 14 builds (python versions * os + 1 sdist + 1 lowest = 4 * 3 + 1 + 1 = 14) have been uploaded from the CI pipeline
+        after_n_builds: 14 # https://docs.codecov.com/docs/codecovyml-reference#codecovnotify
