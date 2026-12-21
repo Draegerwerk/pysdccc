@@ -64,6 +64,11 @@ cli = [
     "click>=8.0",
 ]
 
+[tool.uv]
+# Dependency cooldown, keep in sync with minimumReleaseAge in renovate.json5 so Renovate and uv resolve the same version.
+# https://docs.astral.sh/uv/guides/integration/renovate/#dependency-cooldown
+exclude-newer = "1 week"
+
 [tool.ruff]
 lint.select = ["ALL"]  # https://docs.astral.sh/ruff/settings/#select
 lint.extend-ignore = [# https://docs.astral.sh/ruff/settings/#extend-ignore
