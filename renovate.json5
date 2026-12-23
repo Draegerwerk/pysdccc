@@ -26,6 +26,12 @@
   // minimumReleaseAge cooldown above. Both are already Renovate's defaults for vulnerabilityAlerts, set here so they
   // do not look overridden by the top-level settings. addLabels (unlike labels) keeps the release label from the
   // packageRules below, which release-drafter needs to sort the pull request into the release notes.
+  // This lifts only Renovate's cooldown: uv still applies exclude-newer from pyproject.toml when Renovate runs
+  // `uv lock`. So if the fixed version is less than a week old, uv cannot see it, Renovate reports an artifact update
+  // error and the pull request fails CI because uv.lock is outdated. In that case, exempt the package in
+  // pyproject.toml with `exclude-newer-package = { <package> = false }` under [tool.uv], let Renovate rebase the
+  // pull request (or run `uv lock` yourself), and remove the exemption after the cooldown has passed.
+  // https://docs.astral.sh/uv/reference/settings/#exclude-newer-package
   // https://docs.renovatebot.com/configuration-options/#vulnerabilityalerts
   vulnerabilityAlerts: {
     dependencyDashboardApproval: false,
