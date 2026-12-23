@@ -7,6 +7,10 @@ on:
         description: "Version to stamp into the package."
         required: true
         type: string
+    secrets:
+      CODECOV_TOKEN:
+        # Optional: on pull_request and push runs the repository secret is used directly.
+        required: false
   pull_request:
     types: [ opened, synchronize, reopened, ready_for_review ]
   push:

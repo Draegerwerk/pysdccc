@@ -29,7 +29,7 @@ keywords = ["sdc", "SDCcc", "test", "wrapper"]
 [project.urls]
 "Homepage" = "https://github.com/Draegerwerk/pysdccc"
 "Bug Tracker" = "https://github.com/Draegerwerk/pysdccc/issues"
-"Changelog" = "https://github.com/Draegerwerk/pysdccc/blob/main/CHANGELOG.md"
+"Release Notes" = "https://github.com/Draegerwerk/pysdccc/releases"
 "Repository" = "https://github.com/Draegerwerk/pysdccc.git"
 
 [dependency-groups]
