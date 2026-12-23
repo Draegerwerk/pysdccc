@@ -77,6 +77,13 @@
       matchDepTypes: ["dependency-groups"],
       matchUpdateTypes: ["minor", "patch"],
       groupName: "Dependency groups",
+    },
+    {
+      // Python itself is updated by hand: .python-version (pyenv manager), requires-python in pyproject.toml (pep621
+      // manager) and any python-version found in the workflows all report the dependency name "python".
+      // https://docs.renovatebot.com/configuration-options/#enabled
+      matchDepNames: ["python"],
+      enabled: false,
     }
   ],
   // https://docs.renovatebot.com/presets-default/#assigneearg0
