@@ -29,7 +29,7 @@ keywords = ["sdc", "SDCcc", "test", "wrapper"]
 [project.urls]
 "Homepage" = "https://github.com/Draegerwerk/pysdccc"
 "Bug Tracker" = "https://github.com/Draegerwerk/pysdccc/issues"
-"Changelog" = "https://github.com/Draegerwerk/pysdccc/blob/main/CHANGELOG.md"
+"Release Notes" = "https://github.com/Draegerwerk/pysdccc/releases"
 "Repository" = "https://github.com/Draegerwerk/pysdccc.git"
 
 [dependency-groups]
@@ -40,8 +40,16 @@ test = [
     "anyio[trio]",
     "pysdccc[cli]",
 ]
+ci = [
+    "actionlint-py==1.7.12.25",
+    # actionlint runs shellcheck on the run: scripts only if it is on the PATH, and skips it silently otherwise.
+    # Installing it here gives the same version locally and in CI instead of whatever the runner image ships.
+    "shellcheck-py==0.11.0.1",
+    "zizmor==1.32.0",
+]
 dev = [
     { include-group = "test" },
+    { include-group = "ci" },
     "ruff>=0.16.0",
     "ty>=0.0.63",
 ]
@@ -55,6 +63,11 @@ sdccc-checker-tool = "pysdccc._cli:sdccc_checker_tool"
 cli = [
     "click>=8.0",
 ]
+
+[tool.uv]
+# Dependency cooldown, keep in sync with minimumReleaseAge in renovate.json5 so Renovate and uv resolve the same version.
+# https://docs.astral.sh/uv/guides/integration/renovate/#dependency-cooldown
+exclude-newer = "1 week"
 
 [tool.ruff]
 lint.select = ["ALL"]  # https://docs.astral.sh/ruff/settings/#select

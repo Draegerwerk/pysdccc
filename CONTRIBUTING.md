@@ -8,7 +8,7 @@ to [format your text](https://docs.github.com/en/get-started/writing-on-github/g
 as it greatly helps to read and to understand your provided information.
 
 For this open source project
-the [Contributor License Agreement](https://github.com/Draegerwerk/sdc11073/blob/master/Contributor_License_Agreement.md)
+the [Contributor License Agreement](https://github.com/Draegerwerk/pysdccc/blob/main/Contributor_License_Agreement.md)
 governs
 all relevant activities and your contributions. By contributing to the project you agree to be bound by this Agreement
 and to license your work accordingly.
@@ -99,40 +99,55 @@ you for contributing to our tests!
 
 We name working branches with a short, lowercase prefix that describes the kind of change,
 followed by a slash and a brief description, e.g. `feat/download-timeout` or `fix/log-parser`.
-The prefix is used to automatically label the pull request and to sort your change into the
-right section of the auto-generated release notes, so please pick the matching one:
+Common prefixes are `feat/`, `fix/`, `docs/` and `chore/`. The branch name does not decide the
+release labels, see [Release labels](#release-labels).
 
-| Prefix                                            | Used for                                              | Release notes section |
-|---------------------------------------------------|-------------------------------------------------------|-----------------------|
-| `feat/`, `feature/`                               | New, non-breaking functionality                       | 🚀 Features           |
-| `fix/`, `bugfix/`, `hotfix/`                       | Bug fixes                                              | 🐛 Bug Fixes          |
-| `docs/`                                           | Documentation-only changes                            | 📚 Documentation      |
-| `chore/`, `refactor/`, `test/`, `ci/`, `build/`, `style/` | Maintenance, refactoring, tests, tooling      | 🔧 Maintenance        |
-| `renovate/`, `dependabot/`                        | Dependency updates (created by the bots)              | ⬆️ Dependencies       |
+## Release labels
 
-Breaking changes are detected from the pull request title: prefix it with `breaking:`
-(e.g. `breaking: ...`) or include the phrase "breaking change" in the title, and it
-will be labeled `breaking` and listed under 💥 Breaking Changes.
+A maintainer adds a label to every pull request, which decides the section of the release notes it is listed in and
+the part of the version it increments:
 
-Labels are applied automatically based on the branch name and pull request title, so a
-clear, descriptive title matters. Maintainers can also add or correct labels by hand if
-needed. Release notes are then drafted automatically from these labels — the `CHANGELOG.md`
-file no longer needs to be updated manually.
+| Label                     | Release notes section | Version increment |
+|---------------------------|-----------------------|-------------------|
+| `breaking`                | 💥 Breaking Changes    | major             |
+| `feature`, `enhancement`  | 🚀 Features            | minor             |
+| `fix`, `bug`              | 🐛 Bug Fixes           | patch             |
+| `dependencies`            | ⬆️ Dependencies        | patch             |
+| `documentation`           | 📚 Documentation       | patch             |
+| `chore`, `refactor`       | 🔧 Maintenance         | patch             |
+
+A `breaking` pull request is listed in the 💥 Breaking Changes section only. A pull request that belongs to more than
+one of the other sections (e.g. a feature that also fixes a bug) gets both labels.
+
+Pull requests opened by [Renovate](renovate.json5) label themselves. A change to the version range of a runtime
+dependency (`[project.dependencies]` or `[project.optional-dependencies]` in `pyproject.toml`) gets `dependencies` and
+is listed in the ⬆️ Dependencies section; Renovate replaces these ranges when a new version is released. Everything
+else Renovate updates (dependency groups, build system, GitHub Actions, `uv.lock`) gets `chore`. Raising the lower
+bound of a runtime dependency is done by a maintainer, in a pull request labeled `dependencies` by hand. Security
+updates additionally get the `security` label.
+
+Release notes are drafted from these labels, so the `CHANGELOG.md` file no longer needs to be updated manually.
 
 ## Releasing
 
 Releases are published by maintainers from the *Publish package* workflow; pushing a tag by
-hand does not release anything. The draft release that release-drafter keeps up to date is the
-single source of the release notes and is published verbatim.
+hand does not release anything. With every push to `main`, the
+[Release Drafter](.github/workflows/release-drafter.yml) workflow rebuilds a draft release from the titles and labels
+of the merged pull requests and resolves the next version from the labels. That draft is the single source of the
+release notes and is published verbatim.
 
-1. Review the draft release under *Releases* and adjust its text if needed. Its version is
-   resolved from the pull request labels, so correct the labels first if the version is wrong.
-2. Run the *Publish package* workflow on `main` and enter the version without the leading `v`
-   (e.g. `1.2.0`).
-3. The workflow validates the draft, uploads the package to PyPI, attaches the wheel, the sdist
-   and the test reports to the release and then publishes the draft — which creates the tag.
-4. For a pre-release on PyPI only, run the same workflow with a `.dev` version (e.g.
-   `1.2.0.dev1`). It uploads to PyPI and tags the commit, but leaves the draft untouched.
+1. Check the draft release under *Releases*: are all pull requests in the right section, and is the resolved version
+   correct? Fix wrong labels on the merged pull requests and re-run the Release Drafter workflow.
+2. Add migration notes and other information users need to the draft. Do this last: every run of the Release Drafter
+   workflow overwrites the draft.
+3. Run the [Publish package](.github/workflows/publish.yml) workflow on `main` and enter the version without the
+   leading `v` (e.g. `1.2.0`). It refuses to run unless the Release Drafter workflow succeeded for the dispatched
+   commit and the draft has that version.
+4. The workflow builds and tests the package, uploads it to PyPI, attaches the wheel, the sdist and the test reports
+   to the release and then publishes the draft on the dispatched commit — which creates the tag. If a run fails after
+   the PyPI upload, use *Re-run failed jobs* only: a full re-run rebuilds the package, and PyPI refuses it.
+5. For a pre-release on PyPI only, run the same workflow with a `.dev` version (e.g. `1.2.0.dev1`). Its base version
+   has to match the draft (`v1.2.0`). It uploads to PyPI and tags the commit, but leaves the draft untouched.
 
 ## How to create a pull request
 
